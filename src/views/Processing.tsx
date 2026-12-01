@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { mockAnime } from "../lib/mock";
 import { recognizeReceipt } from "../lib/ocr";
 import { cutoutProduct } from "../lib/cutout";
 import { hasVision, refineReceiptWithVision } from "../lib/vision";
@@ -28,12 +27,18 @@ export default function Processing() {
         if (mode === "receipt") {
           if (!imagePath) throw new Error("没有待识别的小票图片");
           setPhase("正在准备本地 OCR…");
-          const local = await recognizeReceipt(imagePath, (p) => {
-            if (!cancelled) {
-              setPhase(p < 100 ? "正在读小票上的字…" : "本地字读完了…");
-              setProgress(5 + Math.round(p * 0.5));
+          const local = await recognizeReceipt(
+            imagePath,
+            (p) => {
+              if (!cancelled) {
+                setPhase(p < 100 ? "正在读小票上的字…" : "本地字读完了…");
+                setProgress(5 + Math.round(p * 0.5));
+              }
+            },
+            (text) => {
+              if (!cancelled) setPhase(text);
             }
-          });
+          );
           if (cancelled) return;
           setProgress(58);
           let ocr = local;
@@ -69,16 +74,13 @@ export default function Processing() {
           );
           if (cancelled) return;
           setProgress(94);
-          setPhase("正在生成画风…");
-          const anime = await mockAnime("cute");
-          if (cancelled) return;
+          setPhase("正在保存抠图…");
           setFlow({
             segment: {
               cutoutFileId: cutout || imagePath,
               whiteBorder: false,
               provider: cutout ? "birefnet-lite" : "original",
             },
-            anime,
           });
           setProgress(100);
           setPhase("贴纸准备好了");
@@ -94,7 +96,7 @@ export default function Processing() {
         setError(
           /failed to fetch|network|load failed/i.test(message)
             ? mode === "receipt"
-              ? "本地 OCR 模型没下载下来，检查网络后再试一次。小票图片没有上传。"
+              ? "本地 OCR 没启动起来，换 Chrome / Edge 或检查网络后再试一次。小票图片没有上传。"
               : "抠图模型没下载下来，检查网络后再试一次。图片没有上传。"
             : message
         );

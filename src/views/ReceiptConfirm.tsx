@@ -51,9 +51,9 @@ export default function ReceiptConfirm() {
   const total = rows.reduce((sum, r) => sum + Math.round(r.unitPrice * r.qty), 0);
   const providerLabel = ocr.provider.startsWith("vision:")
     ? "视觉模型核对"
-    : ocr.provider === "local-ocr"
-      ? "本地 OCR"
-      : "演示识别";
+    : ocr.provider === "mock"
+      ? "演示识别"
+      : "本地 OCR";
 
   const setUnit = (index: number, text: string) => {
     const next = [...rows];

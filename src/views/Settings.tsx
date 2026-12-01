@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { getSettings, hasApiKey, hasImageGen, saveSettings, useSettings } from "../lib/settings";
 import { toast } from "../lib/ui";
-import { Field, NavBar, Segmented } from "../components/ui";
+import { Field, NavBar } from "../components/ui";
 import { VISION_PRESETS, hasVision } from "../lib/vision";
 import { ASR_PRESETS, hasAsr } from "../lib/asr";
 import { IMAGE_PRESETS } from "../lib/imagegen";
 import { navigate } from "../lib/router";
 import { SparkIcon } from "../components/icons";
-import type { AiMockMode } from "../types";
 
 export default function Settings() {
   const settings = useSettings();
@@ -97,13 +96,6 @@ export default function Settings() {
   const saveModel = () => {
     saveSettings({ baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim() });
     toast("存好了");
-  };
-
-  const setMock = (mode: AiMockMode) => {
-    saveSettings({ aiMockMode: mode });
-    toast(
-      mode === "auto" ? "AI 恢复正常" : mode === "fail" ? "AI 演示失败态" : "AI 演示超时态"
-    );
   };
 
   return (
@@ -349,17 +341,11 @@ export default function Settings() {
       </section>
 
       <section className="card form">
-        <h3 className="card-title">拍物演示模式</h3>
-        <p className="muted small">只影响拍物：可以模拟失败和超时的样子。</p>
-        <Segmented
-          value={settings.aiMockMode}
-          onChange={setMock}
-          options={[
-            { value: "auto", label: "正常" },
-            { value: "fail", label: "失败" },
-            { value: "timeout", label: "超时" },
-          ]}
-        />
+        <h3 className="card-title">本地 OCR</h3>
+        <p className="muted small">
+          扫票默认用本机的 PP-OCRv4（PaddleOCR），模型和运行时随站点一起加载，图片不出这台设备。
+          上面的「小票视觉核对」只是可选的二次校对。
+        </p>
       </section>
 
       <p className="muted small center">随口记 · 纯网页版 0.2.0</p>

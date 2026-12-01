@@ -27,7 +27,8 @@ export async function stylizeProduct(image: string, style: string): Promise<stri
     `Turn this product photo into ${STYLE_PROMPT[style] || STYLE_PROMPT.cute}. Keep the product recognizable, no text, no watermark.`
   );
   form.append("size", "1024x1024");
-  form.append("response_format", "b64_json");
+  // gpt-image-1 不接受 response_format（始终返回 b64_json），
+  // 带上反而会被部分网关判为未知参数。DALL·E 的 url 结果下面也能处理。
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90000);

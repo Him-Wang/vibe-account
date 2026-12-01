@@ -1,35 +1,47 @@
-import { createWorker } from "tesseract.js";
 import type { OcrItem, OcrResult } from "../types";
 import { today } from "./format";
+import { setupOrt } from "./ortSetup";
+import { shrinkImage } from "./images";
 
-type Worker = Awaited<ReturnType<typeof createWorker>>;
+import detUrl from "../../node_modules/@gutenye/ocr-models/assets/ch_PP-OCRv4_det_infer.onnx?url";
+import recUrl from "../../node_modules/@gutenye/ocr-models/assets/ch_PP-OCRv4_rec_infer.onnx?url";
+import dictUrl from "../../node_modules/@gutenye/ocr-models/assets/ppocr_keys_v1.txt?url";
 
-let workerPromise: Promise<Worker> | null = null;
-let progressSink: ((p: number) => void) | null = null;
+interface TextLine {
+  text: string;
+  mean: number;
+  box?: number[][];
+}
+
+interface OcrEngine {
+  detect(image: string): Promise<{ texts: TextLine[] }>;
+}
+
+let enginePromise: Promise<OcrEngine> | null = null;
 
 /**
- * One worker shared by every scan. The traineddata is cached by the browser
- * after the first load, so the second receipt is much quicker.
+ * PP-OCRv4（PaddleOCR）在本机跑，模型随站点一起打包，不联网、不上传。
+ * 相比 Tesseract 的 chi_sim，小票上的中文、数字和小字号明显更准。
  */
-function getWorker(onProgress?: (p: number) => void): Promise<Worker> {
-  progressSink = onProgress || null;
-  if (!workerPromise) {
-    workerPromise = createWorker(["chi_sim", "eng"], 1, {
-      logger: (message) => {
-        if (
-          progressSink &&
-          typeof message.progress === "number" &&
-          /recognizing|loading language/i.test(message.status || "")
-        ) {
-          progressSink(Math.round(message.progress * 100));
-        }
-      },
-    }).catch((err) => {
-      workerPromise = null;
+function getEngine(onPhase?: (phase: string) => void): Promise<OcrEngine> {
+  if (!enginePromise) {
+    enginePromise = (async () => {
+      setupOrt();
+      onPhase?.("正在加载本地 OCR 模型…");
+      const { default: Ocr } = await import("@gutenye/ocr-browser");
+      return (await Ocr.create({
+        models: {
+          detectionPath: detUrl,
+          recognitionPath: recUrl,
+          dictionaryPath: dictUrl,
+        },
+      })) as OcrEngine;
+    })().catch((err) => {
+      enginePromise = null;
       throw err;
     });
   }
-  return workerPromise;
+  return enginePromise;
 }
 
 function cleanLine(line: string): string {
@@ -76,6 +88,15 @@ const SKIP =
 
 function parseItemLine(line: string): OcrItem | null {
   if (SKIP.test(line)) return null;
+  // PP-OCR 经常把名称和金额贴在一起：美式咖啡22.00 / 美式咖啡1x22.00
+  const gluedQty = /^([^\d]{2,40}?)(\d{1,3})\s*[xX×*]\s*(\d+(?:\.\d{1,2})?)(?:\s*(\d+(?:\.\d{1,2})?))?$/.exec(line);
+  if (gluedQty) {
+    const unit = toCents(gluedQty[3]);
+    const amount = gluedQty[4] ? toCents(gluedQty[4]) : unit * Number(gluedQty[2]);
+    const name = tidyName(gluedQty[1]);
+    if (!name || amount <= 0) return null;
+    return { name, qty: Number(gluedQty[2]) || 1, unitPrice: unit, amount };
+  }
   // 美式咖啡 1 x 22.00 22.00  /  美式咖啡 1X22.00
   const qty = /^(.{2,40}?)\s+(\d{1,3})\s*[xX×*]\s*(\d+(?:\.\d{1,2})?)(?:\s+(\d+(?:\.\d{1,2})?))?$/.exec(line);
   if (qty) {
@@ -84,6 +105,14 @@ function parseItemLine(line: string): OcrItem | null {
     const name = tidyName(qty[1]);
     if (!name || amount <= 0) return null;
     return { name, qty: Number(qty[2]) || 1, unitPrice: unit, amount };
+  }
+  // 美式咖啡22.00（中间没有空格）
+  const glued = /^([^\d]{2,40}?)\s*[¥￥]?\s*(\d+(?:\.\d{1,2})?)\s*[元]?$/.exec(line);
+  if (glued) {
+    const amount = toCents(glued[2]);
+    const name = tidyName(glued[1]);
+    if (!name || amount <= 0) return null;
+    return { name, qty: 1, unitPrice: amount, amount };
   }
   // 美式咖啡 22.00
   const simple = /^(.{2,40}?)\s+[¥￥]?\s*(\d+(?:\.\d{1,2})?)\s*[元]?$/.exec(line);
@@ -150,15 +179,40 @@ export function parseReceiptText(rawText: string, confidence = 0, provider = "lo
   };
 }
 
+/** 把 OCR 的文本框按阅读顺序拼回多行文本。同行的名称和金额已经由库合并。 */
+function textsToLines(texts: TextLine[]): string[] {
+  return texts
+    .filter((item) => item.text && item.text.trim())
+    .map((item) => ({
+      text: cleanLine(item.text),
+      top: item.box?.length ? Math.min(...item.box.map((p) => p[1])) : 0,
+      left: item.box?.length ? Math.min(...item.box.map((p) => p[0])) : 0,
+    }))
+    .filter((item) => item.text)
+    .sort((a, b) => a.top - b.top || a.left - b.left)
+    .map((item) => item.text);
+}
+
 /** OCR one receipt locally. The image never leaves the browser. */
 export async function recognizeReceipt(
   image: string,
-  onProgress?: (p: number) => void
+  onProgress?: (p: number) => void,
+  onPhase?: (phase: string) => void
 ): Promise<OcrResult> {
   if (!image) throw new Error("没有待识别的小票图片");
-  const worker = await getWorker(onProgress);
-  const { data } = await worker.recognize(image);
-  const text = (data.text || "").trim();
+  onProgress?.(5);
+  const engine = await getEngine(onPhase);
+  // 检测阶段会按图片尺寸算卷积，先缩到 1600px，手机也不会卡死。
+  const prepared = await shrinkImage(image, 1600, "image/jpeg", 0.9);
+  onPhase?.("正在读小票上的字…");
+  onProgress?.(30);
+  const { texts } = await engine.detect(prepared);
+  onProgress?.(90);
+  const lines = textsToLines(texts);
+  const text = lines.join("\n").trim();
   if (!text) throw new Error("这张图里没读到字，换一张更清楚的试试");
-  return parseReceiptText(text, data.confidence ?? 0);
+  const avg =
+    texts.length > 0 ? texts.reduce((sum, item) => sum + (item.mean || 0), 0) / texts.length : 0;
+  onProgress?.(100);
+  return parseReceiptText(text, avg * 100, "local-paddle");
 }

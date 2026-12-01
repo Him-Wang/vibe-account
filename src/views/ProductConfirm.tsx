@@ -9,6 +9,7 @@ import { toast } from "../lib/ui";
 import { builtinStickerDataUrl } from "../lib/stickerArt";
 import { hasImageGen } from "../lib/settings";
 import { stylizeProduct } from "../lib/imagegen";
+import { shrinkImage } from "../lib/images";
 import { NavBar, Sheet, Stepper } from "../components/ui";
 import type { Category } from "../types";
 
@@ -73,7 +74,7 @@ export default function ProductConfirm() {
     }
   };
 
-  const save = () => {
+  const save = async () => {
     if (!category) {
       toast("先选一个分类");
       return;
@@ -94,17 +95,29 @@ export default function ProductConfirm() {
       source: "product",
       items: [{ name, qty, unitPrice: unit, amount: total }],
     });
-    stickerService.add({
+    // localStorage 只有几 MB：原图、抠图、缩略图都先压缩再存，
+    // 否则贴纸多存几张就会静默超配额，刷新后图片消失。
+    const [original, cut, styled, thumb] = await Promise.all([
+      shrinkImage(image, 1024, "image/jpeg", 0.82),
+      cutout ? shrinkImage(cutout, 720, "image/webp", 0.86) : Promise.resolve(""),
+      styleImage ? shrinkImage(styleImage, 900, "image/webp", 0.86) : Promise.resolve(""),
+      shrinkImage(styleImage || cutout || image, 420, "image/webp", 0.8),
+    ]);
+    const sticker = stickerService.add({
       name,
-      originalFileId: image,
-      cutoutFileId: cutout,
-      animeFileId: styleImage || cutout,
-      thumbFileId: styleImage || image,
+      originalFileId: original,
+      cutoutFileId: cut,
+      animeFileId: styled,
+      thumbFileId: thumb,
       categoryName: category.name,
       billId: bill._id,
     });
     resetFlow();
-    toast("记好了，图鉴里多一张");
+    if (stickerService.list().some((row) => row._id === sticker._id)) {
+      toast("记好了，图鉴里多一张");
+    } else {
+      toast("账记好了，但贴纸没存下：本机空间不足，先清理图鉴再试");
+    }
     window.setTimeout(() => replace("/bills"), 320);
   };
 
@@ -198,7 +211,7 @@ export default function ProductConfirm() {
         <span>
           合计 <strong>¥{formatFen(total)}</strong>
         </span>
-        <button className="btn primary" onClick={save}>
+        <button className="btn primary" onClick={() => void save()}>
           记下并收进图鉴
         </button>
       </div>

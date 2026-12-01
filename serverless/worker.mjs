@@ -4,7 +4,8 @@
  * 浏览器 → 这个 Worker → 上游 OpenAI 兼容接口。
  * - 上游 Key 只放在 Worker 的环境变量里，不下发到网页。
  * - 网页用 PROXY_TOKEN 当 Bearer，防止别人白嫖你的额度。
- * - 只转发两条固定路径：/v1/chat/completions 和 /v1/audio/transcriptions。
+ * - 只转发固定路径：/v1/chat/completions、/v1/audio/transcriptions、
+ *   /v1/images/edits 与 /v1/images/generations。
  */
 
 const CORS_HEADERS = (origin) => ({
@@ -19,6 +20,10 @@ const ALLOWED_PATHS = new Set([
   "/chat/completions",
   "/v1/audio/transcriptions",
   "/audio/transcriptions",
+  "/v1/images/edits",
+  "/images/edits",
+  "/v1/images/generations",
+  "/images/generations",
 ]);
 
 function json(data, status, origin) {
@@ -59,8 +64,10 @@ export default {
     }
 
     const isAudio = url.pathname.endsWith("/audio/transcriptions");
+    const isImage = url.pathname.includes("/images/");
     const base = (
       (isAudio && env.UPSTREAM_BASE_ASR) ||
+      (isImage && env.UPSTREAM_BASE_IMAGE) ||
       env.UPSTREAM_BASE ||
       "https://api.openai.com/v1"
     ).replace(/\/+$/, "");

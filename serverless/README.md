@@ -6,10 +6,11 @@
 网页 ──Authorization: Bearer <PROXY_TOKEN>──▶ Worker ──Authorization: Bearer <UPSTREAM_KEY>──▶ OpenAI 兼容接口
 ```
 
-Worker 只放行两条路径：
+Worker 只放行固定路径：
 
-- `POST /v1/chat/completions`（视觉核对）
+- `POST /v1/chat/completions`（文字解析 / 视觉核对 / 看账）
 - `POST /v1/audio/transcriptions`（语音转写）
+- `POST /v1/images/edits`、`POST /v1/images/generations`（拍物画风）
 
 ## 1. 装一次 wrangler
 
@@ -31,7 +32,7 @@ npx wrangler secret put UPSTREAM_KEY   # 真正的上游 Key，例如 sk-...
 UPSTREAM_BASE = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 ```
 
-如果视觉和语音不是同一家，再加一个 `UPSTREAM_BASE_ASR` 变量，Worker 会按路径分流。
+如果视觉和语音不是同一家，再加一个 `UPSTREAM_BASE_ASR` 变量，Worker 会按路径分流。图片生成如果也走另一家，用 `UPSTREAM_BASE_IMAGE`。
 
 ## 3. 部署
 

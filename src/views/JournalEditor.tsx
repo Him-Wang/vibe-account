@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { journalService } from "../lib/journals";
 import { stickerService } from "../lib/stickers";
 import { genId } from "../lib/storage";
+import { shrinkImage } from "../lib/images";
 import { back, useRoute } from "../lib/router";
 import { promptDialog, toast } from "../lib/ui";
 import { NavBar, Sheet } from "../components/ui";
@@ -348,8 +349,15 @@ export default function JournalEditor() {
   const onUpload = (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    addSticker("", url);
+    // blob: URL 只活在这个标签页里，存进贴页后刷新就没了；转成压缩后的 data URL。
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const raw = String(reader.result || "");
+      const url = await shrinkImage(raw, 900, "image/webp", 0.86);
+      if (url) addSticker("", url);
+    };
+    reader.onerror = () => toast("这张图片没读出来，换一张试试");
+    reader.readAsDataURL(file);
   };
 
   return (

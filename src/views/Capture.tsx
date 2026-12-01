@@ -18,7 +18,7 @@ export default function Capture() {
 
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const chosen = Array.from(files).slice(0, 4);
+    const chosen = Array.from(files).slice(0, 1);
     // Read as data URLs: the local OCR and the optional vision model both need
     // bytes they can read, while blob: URLs only live in this tab.
     Promise.all(
@@ -66,7 +66,7 @@ export default function Capture() {
             <ImageIcon size={26} />
           </span>
           <strong>从相册选</strong>
-          <small>{mode === "receipt" ? "一次最多 4 张" : "挑一张清楚的"}</small>
+          <small>{mode === "receipt" ? "一次一张，拍清楚" : "挑一张清楚的"}</small>
         </button>
       </section>
 
@@ -74,7 +74,6 @@ export default function Capture() {
         ref={albumRef}
         type="file"
         accept="image/*"
-        multiple
         hidden
         onChange={(e) => handleFiles(e.target.files)}
       />

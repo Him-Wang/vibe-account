@@ -29,6 +29,24 @@ const serveReference: Plugin = {
 export default defineConfig({
   plugins: [react(), serveReference],
   base: "./",
+  resolve: {
+    alias: [
+      // transformers.js 自带一份 dev 版 onnxruntime；OCR 又依赖另一份。
+      // 统一到同一份稳定版，避免 Tensor 与 Session 来自不同版本。
+      {
+        find: /^onnxruntime-web$/,
+        replacement: path.join(root, "node_modules/onnxruntime-web/dist/ort.bundle.min.mjs"),
+      },
+      {
+        find: /^onnxruntime-web\/webgpu$/,
+        replacement: path.join(root, "node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs"),
+      },
+      {
+        find: /^onnxruntime-common$/,
+        replacement: path.join(root, "node_modules/onnxruntime-common/dist/esm/index.js"),
+      },
+    ],
+  },
   server: {
     port: 5173,
     host: true,

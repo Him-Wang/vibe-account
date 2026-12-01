@@ -9,3 +9,5 @@ ALLOW_ORIGIN = "*"
 UPSTREAM_BASE = "https://api.openai.com/v1"
 # 如果语音转写要发给另一家，取消下面这行的注释：
 # UPSTREAM_BASE_ASR = "https://api.openai.com/v1"
+# 如果图片生成要发给另一家，取消下面这行的注释：
+# UPSTREAM_BASE_IMAGE = "https://api.openai.com/v1"
