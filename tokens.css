@@ -26,6 +26,10 @@
   --c-ink-18: rgba(43, 42, 76, 0.18);
   --c-ink-10: rgba(43, 42, 76, 0.1);
 
+  /* 奶油底上的点阵网点。比 --c-ink-18 略重一点，单独一个变量，
+     免得动它的时候把 16 处描边和分隔线一起改深。 */
+  --c-dot: rgba(58, 51, 96, 0.24);
+
   /* ---------- 语义色 ---------- */
   --bg: var(--c-cream);
   --surface: var(--c-paper);
@@ -157,8 +161,8 @@
   --radius-sm: var(--r-md);
   --shadow: var(--shadow-hard-sm);
   --shadow-sm: var(--shadow-hard-sm);
-  --fs-meta: 10px;
-  --fs-small: 11px;
+  --fs-meta: var(--fs-2xs);
+  --fs-small: var(--fs-2xs);
   --fs-body: 13px;
   --fs-title: 15px;
   --fs-big: 18px;

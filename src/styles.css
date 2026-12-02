@@ -128,18 +128,8 @@ svg {
   isolation: isolate;
 }
 
-.app::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 360px;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(76% 58% at 4% 0%, rgba(185, 167, 212, 0.3), transparent 64%),
-    radial-gradient(58% 46% at 100% 2%, rgba(168, 189, 216, 0.26), transparent 62%),
-    radial-gradient(56% 36% at 62% 0%, rgba(169, 200, 164, 0.14), transparent 68%);
-}
+/* 旧纸张皮肤的顶部彩色雾面已移除：糖纸皮肤用纯奶油底 + 点阵，
+   这块 .app::before 在宽屏圆角外会露出一块浅灰矩形。 */
 
 .content {
   position: relative;
@@ -1939,24 +1929,7 @@ html[data-glass="off"] .total-bar {
 
 /* ---------- responsive ---------- */
 
-@media (min-width: 600px) {
-  .app {
-    margin: 18px auto;
-    border-radius: 30px;
-    overflow: hidden;
-    min-height: calc(100dvh - 36px);
-  }
-
-  .tabbar {
-    bottom: 26px;
-    border-radius: 20px;
-    width: 512px;
-  }
-
-  .fab {
-    bottom: calc(100px + var(--safe-bottom));
-  }
-}
+/* 宽屏（≥640px 的网页骨架）统一由 candy.css 处理，这里不再包手机壳。 */
 
 @media (prefers-reduced-motion: reduce) {
   *,

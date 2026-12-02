@@ -14,8 +14,12 @@ body {
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  background-image: radial-gradient(var(--c-ink-18) 0.7px, transparent 0.8px);
-  background-size: 18px 18px;
+  background-image: radial-gradient(
+    circle at center,
+    var(--c-dot) 0.9px,
+    transparent 1.1px
+  );
+  background-size: 16px 16px;
   -webkit-font-smoothing: antialiased;
   font-feature-settings: "tnum" 1;
 }
@@ -1180,6 +1184,10 @@ a {
   margin-top: 2px;
 }
 
+.empty p {
+  font-size: var(--fs-sm);
+}
+
 /* ---------- 记账 / 详情 ---------- */
 .amount-card {
   padding: 16px;
@@ -1905,7 +1913,7 @@ a {
   border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--c-ink);
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   cursor: pointer;
 }
 
@@ -2016,6 +2024,10 @@ a {
 
 .book.new strong {
   font-size: var(--fs-sm);
+}
+
+.book.new small {
+  font-size: var(--fs-2xs);
 }
 
 .page-grid {
@@ -2460,7 +2472,7 @@ a {
   background: var(--surface);
   color: var(--c-ink);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   line-height: 1.2;
 }
 
@@ -2658,24 +2670,30 @@ a {
 }
 
 /* ============================================================
-   桌面 / 平板宽屏：从“手机壳”长成工作台
+   宽屏：手机壳两侧一露出空白，就换成网页版
+   - ≥ 640px  网页骨架：左侧竖导航 + 单列内容
+   - ≥ 1024px 放宽栏宽与留白
+   - ≥ 1200px 首页才多出右侧「刚刚记的」
    ============================================================ */
-@media (min-width: 1024px) {
+@media (min-width: 640px) {
   body {
-    padding: 40px 32px 56px;
+    padding: 18px 16px 32px;
     background-attachment: fixed;
   }
 
   .app {
     width: 100%;
     max-width: 1240px;
-    min-height: calc(100vh - 96px);
+    min-height: calc(100vh - 50px);
     margin: 0 auto;
-    padding: 0 36px 48px;
+    padding: 0 20px 32px;
     border: var(--border);
-    border-radius: 32px;
-    background: var(--bg);
-    box-shadow: 10px 10px 0 var(--c-ink);
+    border-radius: 26px;
+    /* 透明：让 body 的点阵一路铺进卡片里。填 var(--bg) 会盖住网点，
+       在圆角处出现一条「点阵突然断掉」的接缝。 */
+    background: transparent;
+    box-shadow: 8px 8px 0 var(--c-ink);
+    overflow: visible;
   }
 
   .content {
@@ -2685,47 +2703,57 @@ a {
 
   .app[data-tab] {
     display: grid;
-    grid-template-columns: 184px minmax(0, 1fr);
-    column-gap: 40px;
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: 20px;
     align-items: start;
   }
 
   .app:not([data-tab]) {
-    max-width: 960px;
+    max-width: 900px;
+  }
+
+  .app:not([data-tab]) .content {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 0 32px;
   }
 
   .app[data-tab] .content {
     grid-column: 2;
     grid-row: 1;
     min-width: 0;
-    padding: 0 0 40px;
+    padding: 0 0 32px;
   }
 
+  /* 底栏竖过来，成为左侧导航 */
   .app[data-tab] .tabbar {
     grid-column: 1;
     grid-row: 1;
     position: sticky;
-    top: 52px;
+    top: 24px;
     left: auto;
     bottom: auto;
     transform: none;
     width: auto;
+    height: auto;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 12px;
+    gap: 3px;
+    margin: 0;
+    padding: 10px;
     border: var(--border);
-    border-radius: 24px;
+    border-radius: 18px;
     background: var(--surface);
-    box-shadow: 6px 6px 0 var(--c-ink);
+    box-shadow: 5px 5px 0 var(--c-ink);
+    backdrop-filter: none;
     z-index: 40;
   }
 
   .app[data-tab] .tabbar::before {
     content: "随口记";
-    padding: 6px 12px 0;
+    padding: 4px 10px 0;
     font-family: var(--font-sans);
-    font-size: 18px;
+    font-size: 16px;
     font-weight: var(--fw-black);
     letter-spacing: -0.03em;
     color: var(--c-ink);
@@ -2733,18 +2761,120 @@ a {
 
   .app[data-tab] .tabbar::after {
     content: "VOICE LEDGER";
-    margin-bottom: 6px;
-    padding: 0 12px 10px;
+    margin-bottom: 4px;
+    padding: 0 10px 8px;
     border-bottom: 1.5px dashed var(--c-ink-18);
     font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.04em;
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.03em;
     color: var(--text-muted);
   }
 
   .app[data-tab] .tabbar .tab {
     flex-direction: row;
     justify-content: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 11px;
+  }
+
+  .app[data-tab] .tabbar .tab .tab-icon,
+  .app[data-tab] .tabbar .tab .tab-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .app[data-tab] .tabbar .tab .tab-label {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .app[data-tab] .tabbar .tab.active .tab-label {
+    font-weight: 800;
+  }
+
+  .app[data-tab] .page {
+    max-width: none;
+  }
+
+  .app[data-tab] .fab {
+    display: none;
+  }
+
+  .navbar {
+    position: static;
+  }
+
+  /* 首页先保持单列：右栏留到 ≥1200px */
+  .page.home .home-top {
+    justify-content: flex-end;
+    padding-top: 0;
+    min-height: 48px;
+  }
+
+  .page.home .home-top .brand {
+    display: none;
+  }
+
+  .page.home .hero-card {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  body {
+    padding: 40px 32px 56px;
+  }
+
+  .app {
+    min-height: calc(100vh - 96px);
+    padding: 0 36px 48px;
+    border-radius: 32px;
+    box-shadow: 10px 10px 0 var(--c-ink);
+  }
+
+  .app[data-tab] {
+    grid-template-columns: 184px minmax(0, 1fr);
+    column-gap: 40px;
+  }
+
+  .app:not([data-tab]) {
+    max-width: 960px;
+  }
+
+  .app:not([data-tab]) .content {
+    max-width: 760px;
+    padding: 0 0 40px;
+  }
+
+  .app[data-tab] .content {
+    padding: 0 0 40px;
+  }
+
+  .app[data-tab] .tabbar {
+    top: 52px;
+    padding: 12px;
+    border-radius: 24px;
+    box-shadow: 6px 6px 0 var(--c-ink);
+  }
+
+  .app[data-tab] .tabbar::before {
+    padding: 6px 12px 0;
+    font-size: 18px;
+  }
+
+  .app[data-tab] .tabbar::after {
+    margin-bottom: 6px;
+    padding: 0 12px 10px;
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.04em;
+  }
+
+  .app[data-tab] .tabbar .tab {
     gap: 12px;
     min-height: 48px;
     height: 48px;
@@ -2759,26 +2889,69 @@ a {
   }
 
   .app[data-tab] .tabbar .tab .tab-label {
-    font-family: var(--font-sans);
     font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0;
-  }
-
-  .app[data-tab] .tabbar .tab.active .tab-label {
-    font-weight: 800;
   }
 
   .app[data-tab] .page {
     max-width: 840px;
   }
 
-  .app:not([data-tab]) .content {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 0 0 40px;
+  .app[data-tab] .book-grid {
+    grid-template-columns: repeat(2, 240px);
   }
 
+  .app[data-tab] .stat-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app[data-tab]::after {
+    content: "随口记 · 纯网页版 · 数据只在本机";
+    position: absolute;
+    left: 36px;
+    bottom: 18px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .app:not([data-tab]) .content:has(.product-preview) {
+    max-width: 980px;
+  }
+
+  .page:has(> .product-preview) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 28px;
+    row-gap: 22px;
+    align-items: start;
+  }
+
+  .page:has(> .product-preview) > .navbar {
+    grid-column: 1 / -1;
+  }
+
+  .page:has(> .product-preview) > .product-preview,
+  .page:has(> .product-preview) > .style-row {
+    grid-column: 1;
+  }
+
+  .page:has(> .product-preview) > .card.form {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+
+  .page:has(> .product-preview) > .total-bar {
+    grid-column: 1 / -1;
+  }
+
+  .page.home .hero-card {
+    min-height: 320px;
+  }
+}
+
+@media (min-width: 1200px) {
   /* 首页：左边说话，右边最近 */
   .app[data-tab] .page.home {
     max-width: none;
@@ -2791,13 +2964,7 @@ a {
 
   .page.home .home-top {
     grid-column: 1 / -1;
-    justify-content: flex-end;
-    padding-top: 0;
     min-height: 52px;
-  }
-
-  .page.home .home-top .brand {
-    display: none;
   }
 
   .page.home .hero-card {
@@ -2871,122 +3038,6 @@ a {
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .app[data-tab] .page.home {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--s-7);
-  }
-
-  .page.home > section:nth-of-type(4) {
-    grid-column: auto;
-    grid-row: auto;
-    position: static;
-  }
-
-  .page.home .hero-card {
-    min-height: 340px;
-  }
-}
-
-@media (min-width: 720px) and (max-width: 1023px) {
-  body {
-    padding: 28px 24px 40px;
-  }
-
-  .app {
-    max-width: 760px;
-    min-height: calc(100vh - 68px);
-    padding: 0 28px 40px;
-    border: var(--border);
-    border-radius: 30px;
-    background: var(--bg);
-    box-shadow: 8px 8px 0 var(--c-ink);
-    overflow: visible;
-  }
-
-  .content {
-    padding-bottom: 110px;
-  }
-
-  .app:not([data-tab]) .content {
-    max-width: 680px;
-    margin: 0 auto;
-  }
-
-  .tabbar {
-    width: min(440px, calc(100% - 32px));
-    bottom: calc(42px + env(safe-area-inset-bottom));
-  }
-}
-@media (min-width: 1024px) {
-  .app[data-tab] .fab {
-    display: none;
-  }
-
-  .app[data-tab] .book-grid {
-    grid-template-columns: repeat(2, 240px);
-  }
-
-  .app[data-tab] .stat-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .app[data-tab]::after {
-    content: "随口记 · 纯网页版 · 数据只在本机";
-    position: absolute;
-    left: 36px;
-    bottom: 18px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.03em;
-    color: var(--text-muted);
-    pointer-events: none;
-  }
-
-  .app:not([data-tab]) .content:has(.product-preview) {
-    max-width: 980px;
-  }
-
-  .page:has(> .product-preview) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    column-gap: 28px;
-    row-gap: 22px;
-    align-items: start;
-  }
-
-  .page:has(> .product-preview) > .navbar {
-    grid-column: 1 / -1;
-  }
-
-  .page:has(> .product-preview) > .product-preview,
-  .page:has(> .product-preview) > .style-row {
-    grid-column: 1;
-  }
-
-  .page:has(> .product-preview) > .card.form {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-  }
-
-  .page:has(> .product-preview) > .total-bar {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (min-width: 1024px) {
-  .navbar {
-    position: static;
-  }
-
-  .page.home .hero-card {
-    min-height: 320px;
-  }
-}
 
 /* ===== AI 看账 ===== */
 .ai-status-card {
@@ -3499,11 +3550,11 @@ a {
 }
 
 .ai-strip-badge small {
-  color: var(--c-ink-55);
+  color: var(--c-ink-70);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
 }
 
 .ai-strip-tag {
@@ -3513,7 +3564,7 @@ a {
   border-radius: var(--r-pill);
   background: var(--c-paper);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
   letter-spacing: 0.02em;
   vertical-align: 2px;
@@ -3573,7 +3624,7 @@ a {
   border-radius: var(--r-pill);
   background: var(--tier-tone, var(--c-paper));
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -3658,9 +3709,9 @@ a {
 
 .passport-caps .cap b {
   margin-left: auto;
-  color: var(--c-ink-55);
+  color: var(--c-ink-70);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
 }
 
@@ -3761,7 +3812,7 @@ a {
   border-radius: var(--r-pill);
   background: var(--tier-tone, var(--c-paper));
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   white-space: nowrap;
 }
