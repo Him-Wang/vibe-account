@@ -1,12 +1,4 @@
-import type {
-  AnimeResult,
-  BuiltinProduct,
-  Category,
-  OcrResult,
-  SegmentResult,
-} from "../types";
-import { getSettings } from "./settings";
-import { today } from "./format";
+import type { BuiltinProduct, Category } from "../types";
 
 export const DEFAULT_CATEGORIES: Omit<Category, "_id" | "hidden" | "isSystem">[] = [
   { kind: "product", name: "餐饮", icon: "🍜", color: "#C3A9B4", sort: 1 },
@@ -43,69 +35,3 @@ export const BUILTIN_PRODUCTS: BuiltinProduct[] = [
   { name: "奶茶", emoji: "🧋", categoryName: "餐饮", price: 1500, color: "#D8BE92" },
   { name: "纸巾", emoji: "🧻", categoryName: "其他", price: 990, color: "#ADA69E" },
 ];
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((r) => window.setTimeout(r, ms));
-}
-
-async function gate(): Promise<void> {
-  await sleep(600);
-  const mode = getSettings().aiMockMode;
-  if (mode === "fail") {
-    throw new Error("AI 处理失败（Mock 演示）");
-  }
-  if (mode === "timeout") {
-    throw new Error("AI 处理超时（Mock 演示）");
-  }
-}
-
-export async function mockOcr(): Promise<OcrResult> {
-  await gate();
-  return {
-    rawText: "街角咖啡\n美式咖啡 1 x 22.00 22.00\n拿铁咖啡 1 x 28.00 28.00\n合计 50.00",
-    parsed: {
-      merchant: "街角咖啡",
-      date: today(),
-      items: [
-        { name: "美式咖啡", qty: 1, unitPrice: 2200, amount: 2200 },
-        { name: "拿铁咖啡", qty: 1, unitPrice: 2800, amount: 2800 },
-      ],
-      totalAmount: 5000,
-    },
-    confidence: 0.96,
-    provider: "mock",
-  };
-}
-
-export async function mockSegment(): Promise<SegmentResult> {
-  await gate();
-  return { cutoutFileId: "", whiteBorder: true, provider: "mock" };
-}
-
-export async function mockAnime(style: string): Promise<AnimeResult> {
-  await gate();
-  return { animeFileId: "", style, provider: "mock" };
-}
-
-export function simulateProgress(
-  onProgress: (p: number) => void,
-  duration = 1500
-): Promise<void> {
-  const steps = 14;
-  const interval = duration / steps;
-  return new Promise((resolve) => {
-    let p = 0;
-    let i = 0;
-    const timer = window.setInterval(() => {
-      i += 1;
-      p = Math.min(100, p + Math.random() * 16 + 6);
-      if (i >= steps) {
-        window.clearInterval(timer);
-        onProgress(100);
-        resolve();
-        return;
-      }
-      onProgress(Math.round(p));
-    }, interval);
-  });
-}

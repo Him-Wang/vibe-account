@@ -7,6 +7,8 @@ import { VISION_PRESETS } from "../lib/vision";
 import { ASR_PRESETS } from "../lib/asr";
 import { IMAGE_PRESETS } from "../lib/imagegen";
 import { navigate } from "../lib/router";
+import { formatBytes, usedBytes } from "../lib/storage";
+import { APP_VERSION } from "../lib/version";
 
 export default function Settings() {
   const settings = useSettings();
@@ -15,7 +17,8 @@ export default function Settings() {
   const [baseUrl, setBaseUrl] = useState(settings.baseUrl);
   const [model, setModel] = useState(settings.model);
   const [apiKey, setApiKey] = useState(settings.apiKey);
-  const [showKey, setShowKey] = useState(false);
+  const [showKey, setShowKey] = useState<Record<string, boolean>>({});
+  const toggleKey = (field: string) => setShowKey((prev) => ({ ...prev, [field]: !prev[field] }));
   const [visionPreset, setVisionPreset] = useState(settings.visionPreset);
   const [visionBaseUrl, setVisionBaseUrl] = useState(settings.visionBaseUrl);
   const [visionModel, setVisionModel] = useState(settings.visionModel);
@@ -182,13 +185,18 @@ export default function Settings() {
           <div className="key-row">
             <input
               className="input"
-              type={showKey ? "text" : "password"}
+              type={showKey.parse ? "text" : "password"}
               value={apiKey}
               placeholder="sk-..."
               onChange={(e) => setApiKey(e.target.value)}
             />
-            <button className="btn sm ghost" onClick={() => setShowKey((v) => !v)}>
-              {showKey ? "隐藏" : "显示"}
+            <button
+              type="button"
+              className="btn sm ghost"
+              aria-pressed={!!showKey.parse}
+              onClick={() => toggleKey("parse")}
+            >
+              {showKey.parse ? "隐藏" : "显示"}
             </button>
           </div>
         </Field>
@@ -235,13 +243,18 @@ export default function Settings() {
           <div className="key-row">
             <input
               className="input"
-              type={showKey ? "text" : "password"}
+              type={showKey.vision ? "text" : "password"}
               value={visionApiKey}
               placeholder="sk-..."
               onChange={(e) => setVisionApiKey(e.target.value)}
             />
-            <button className="btn sm ghost" onClick={() => setShowKey((v) => !v)}>
-              {showKey ? "隐藏" : "显示"}
+            <button
+              type="button"
+              className="btn sm ghost"
+              aria-pressed={!!showKey.vision}
+              onClick={() => toggleKey("vision")}
+            >
+              {showKey.vision ? "隐藏" : "显示"}
             </button>
           </div>
         </Field>
@@ -286,13 +299,23 @@ export default function Settings() {
           />
         </Field>
         <Field label="转写 API Key">
-          <input
-            className="input"
-            type={showKey ? "text" : "password"}
-            value={asrApiKey}
-            placeholder="sk-..."
-            onChange={(e) => setAsrApiKey(e.target.value)}
-          />
+          <div className="key-row">
+            <input
+              className="input"
+              type={showKey.asr ? "text" : "password"}
+              value={asrApiKey}
+              placeholder="sk-..."
+              onChange={(e) => setAsrApiKey(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn sm ghost"
+              aria-pressed={!!showKey.asr}
+              onClick={() => toggleKey("asr")}
+            >
+              {showKey.asr ? "隐藏" : "显示"}
+            </button>
+          </div>
         </Field>
         <button className="btn primary block" onClick={saveAsr}>
           存下语音设置
@@ -337,13 +360,18 @@ export default function Settings() {
           <div className="key-row">
             <input
               className="input"
-              type={showKey ? "text" : "password"}
+              type={showKey.image ? "text" : "password"}
               value={imageApiKey}
               placeholder="sk-..."
               onChange={(e) => setImageApiKey(e.target.value)}
             />
-            <button className="btn sm ghost" onClick={() => setShowKey((v) => !v)}>
-              {showKey ? "隐藏" : "显示"}
+            <button
+              type="button"
+              className="btn sm ghost"
+              aria-pressed={!!showKey.image}
+              onClick={() => toggleKey("image")}
+            >
+              {showKey.image ? "隐藏" : "显示"}
             </button>
           </div>
         </Field>
@@ -360,7 +388,21 @@ export default function Settings() {
         </p>
       </section>
 
-      <p className="muted small center">随口记 · 纯网页版 0.2.0</p>
+      <section className="card form">
+        <h3 className="card-title">本机存储</h3>
+        <p className="muted small">
+          账单、贴册和图片都只存在这个浏览器里。浏览器给的空间通常只有几 MB 到几十 MB，图片多了会存不下。
+        </p>
+        <p className="storage-usage">
+          已用 <strong>{formatBytes(usedBytes())}</strong>
+          <span className="muted small">（更新于打开本页时）</span>
+        </p>
+        <button className="btn block" onClick={() => navigate("/mine/privacy")}>
+          去导出备份
+        </button>
+      </section>
+
+      <p className="muted small center">随口记 · 纯网页版 {APP_VERSION}</p>
     </div>
   );
 }

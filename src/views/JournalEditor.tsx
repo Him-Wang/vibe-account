@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { journalService } from "../lib/journals";
 import { stickerService } from "../lib/stickers";
 import { genId } from "../lib/storage";
-import { shrinkImage } from "../lib/images";
+import { readImageFile } from "../lib/imageFile";
 import { back, useRoute } from "../lib/router";
 import { promptDialog, toast } from "../lib/ui";
 import { NavBar, Sheet } from "../components/ui";
@@ -346,18 +346,18 @@ export default function JournalEditor() {
     window.setTimeout(() => back(), 320);
   };
 
-  const onUpload = (files: FileList | null) => {
+  const onUpload = async (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
-    // blob: URL 只活在这个标签页里，存进贴页后刷新就没了；转成压缩后的 data URL。
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const raw = String(reader.result || "");
-      const url = await shrinkImage(raw, 900, "image/webp", 0.86);
-      if (url) addSticker("", url);
-    };
-    reader.onerror = () => toast("这张图片没读出来，换一张试试");
-    reader.readAsDataURL(file);
+    try {
+      // Persist a data URL, never a blob: URL — blob URLs die with the tab and
+      // the sticker would come back as a grey square. Downscale first so a
+      // phone photo does not eat the whole localStorage quota.
+      const dataUrl = await readImageFile(file, { maxSize: 720, quality: 0.82 });
+      addSticker("", dataUrl);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "这张图没读出来");
+    }
   };
 
   return (

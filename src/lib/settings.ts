@@ -7,7 +7,6 @@ const DEFAULTS: Settings = {
   model: "deepseek-chat",
   apiKey: "",
   glass: true,
-  aiMockMode: "auto",
   visionPreset: "off",
   visionBaseUrl: "https://api.openai.com/v1",
   visionModel: "gpt-4o-mini",

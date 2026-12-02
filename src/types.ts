@@ -121,14 +121,11 @@ export interface JournalPage {
   updatedAt: string;
 }
 
-export type AiMockMode = "auto" | "fail" | "timeout";
-
 export interface Settings {
   baseUrl: string;
   model: string;
   apiKey: string;
   glass: boolean;
-  aiMockMode: AiMockMode;
   /** 视觉模型：留空 key 就只用本地 OCR */
   visionPreset: string;
   visionBaseUrl: string;
@@ -171,19 +168,12 @@ export interface SegmentResult {
   provider: string;
 }
 
-export interface AnimeResult {
-  animeFileId: string;
-  style: string;
-  provider: string;
-}
-
 export interface FlowState {
   mode: "receipt" | "product";
   imagePaths: string[];
   builtin: BuiltinProduct | null;
   ocr: OcrResult | null;
   segment: SegmentResult | null;
-  anime: AnimeResult | null;
 }
 
 export interface BuiltinProduct {

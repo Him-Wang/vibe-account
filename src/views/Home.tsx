@@ -11,7 +11,7 @@ import {
   transcribeLocal,
   type Recorder,
 } from "../lib/asr";
-import { currentMonth, dayLabel, formatFen, monthLabel, today, yuanToFen } from "../lib/format";
+import { currentMonth, dayLabel, formatFen, today, yuanToFen } from "../lib/format";
 import { toast } from "../lib/ui";
 import { navigate } from "../lib/router";
 import { Sheet } from "../components/ui";

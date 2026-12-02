@@ -427,6 +427,17 @@ a {
   color: var(--text-muted);
 }
 
+.storage-usage {
+  margin: 10px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.storage-usage strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
 .small {
   font-size: var(--fs-sm);
 }
@@ -3151,6 +3162,15 @@ a {
   border-radius: 20px;
   background: var(--c-paper);
   box-shadow: var(--shadow-hard-sm);
+}
+
+/* Set while the AI analysis request is in flight. */
+.ai-card.is-loading {
+  opacity: 0.72;
+}
+
+.ai-card.is-loading .ai-card-title small::after {
+  content: " · 正在看…";
 }
 
 .ai-card-head {

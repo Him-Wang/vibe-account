@@ -20,9 +20,11 @@ function alignDefaultColors(): void {
   const rows = categories.all();
   let changed = false;
   for (const row of rows) {
-    const def = DEFAULT_CATEGORIES.find((d) => d.kind === row.kind && d.name === row.name);
-    if (def && def.color !== row.color) {
-      row.color = def.color;
+    // Only fill in a colour that is missing. Re-applying the default would
+    // silently undo a palette change the user made on the tag screen.
+    if (!row.color) {
+      const def = DEFAULT_CATEGORIES.find((d) => d.kind === row.kind && d.name === row.name);
+      row.color = def?.color || "#C3A9B4";
       changed = true;
     }
   }

@@ -1,7 +1,7 @@
 import type { Category } from "../types";
 import { getSettings, hasApiKey } from "./settings";
-import { categoryService } from "./categories";
 import { today, formatDate } from "./format";
+import { parseAmount, stripAmounts } from "./money";
 
 export interface ParsedBill {
   amount_cents: number;
@@ -57,25 +57,8 @@ function pickCategory(segment: string): string {
   return "其他";
 }
 
-function pickAmount(segment: string): number | null {
-  const withUnit = /(\d+(?:\.\d+)?)\s*(?:元|块钱|块|圆|rmb|¥|￥)/i.exec(segment);
-  if (withUnit) return Math.round(Number(withUnit[1]) * 100);
-  const list = Array.from(segment.matchAll(/(\d+(?:\.\d+)?)/g)).map((m) => Number(m[1]));
-  if (list.length === 0) return null;
-  // "12块5" style: first number is the yuan part
-  const first = list[0];
-  if (/^(?:块|元)?\s*[0-9]$/.test(segment.slice(segment.indexOf(String(first)) + String(first).length))) {
-    return Math.round(first * 100) + list[1] * 10;
-  }
-  return Math.round(list[list.length - 1] * 100);
-}
-
 function cleanNote(segment: string): string {
-  return segment
-    .replace(/\d+(?:\.\d+)?\s*(?:元|块钱|块|圆|rmb|¥|￥)?/gi, " ")
-    .replace(/(?:今天|昨天|前天|大前天)/g, " ")
-    .replace(/[，,。；;、\s]+/g, " ")
-    .trim();
+  return stripAmounts(segment);
 }
 
 /** Local, offline fallback parser: splits a Chinese sentence into expenses. */
@@ -86,7 +69,7 @@ export function heuristicParse(text: string): ParsedBill[] {
     .filter(Boolean);
   const result: ParsedBill[] = [];
   for (const segment of segments) {
-    const cents = pickAmount(segment);
+    const cents = parseAmount(segment);
     if (cents === null || cents <= 0) continue;
     const category = pickCategory(segment);
     const note = cleanNote(segment) || category;
@@ -98,7 +81,7 @@ export function heuristicParse(text: string): ParsedBill[] {
     });
   }
   if (result.length === 0) {
-    const cents = pickAmount(text);
+    const cents = parseAmount(text);
     if (cents && cents > 0) {
       result.push({
         amount_cents: cents,

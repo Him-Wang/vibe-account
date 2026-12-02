@@ -84,27 +84,25 @@ npm run preview
 
 设计参照页：本地开发时访问 `http://localhost:5173/.html`（不参与构建）。
 
-## 目录
+其余可用命令：
 
-```text
-tokens.css             设计变量（颜色、字号、圆角、投影、间距）
-src/
-  candy.css            糖纸贴贴组件层
-  App.tsx              路由与外框
-  views/               17 个页面
-  components/          导航、页签、通用 UI、图标、Logo
-  lib/
-    aiTier.ts          AI 通行证等级
-    ocr.ts             本地 PP-OCRv6
-    vision.ts          小票视觉核对
-    asr.ts / speech.ts 语音转写
-    cutout.ts          网页抠图
-    nativeCutout.ts    原生抠图桥接
-    bills / categories / journals / stickers / data / storage ...
-serverless/            可选的 Cloudflare Worker 代理
-android/ ios/          Capacitor 原生工程
-.github/workflows/     Pages 部署 & 手机 App 构建
+```bash
+npm run typecheck   # tsc --noEmit
+npm run lint        # eslint src/**/*.{ts,tsx}
+npm run test        # node --test tests/*.test.ts（Node 22 直接跑 TS，零测试依赖）
 ```
+
+`tests/` 覆盖了最容易出错的三块纯逻辑：金额解析（`money.ts`，含「12块5」这种口语写法）、月份与分/元换算（`format.ts`）、小票文本解析（`receiptText.ts`）。改这三处时先跑 `npm test`。
+
+## 安装到桌面（PWA）
+
+`public/manifest.webmanifest` + `public/sw.js` 让网页版可以「添加到主屏幕」，并在断网时打开已缓存的界面：
+
+- 图标：`icon-192.png` / `icon-512.png` / `icon-maskable-512.png`（由 `favicon.svg` 生成，替换图标时请一并重出三张 PNG）。
+- Service Worker 只在**生产构建**里注册（`src/main.tsx` 里判断 `import.meta.env.PROD`），`npm run dev` 下不会缓存，免得改代码看不到效果。
+- 预缓存只放应用外壳（HTML/CSS/JS/图标）。26MB 的 ONNX wasm 和识别模型**故意不预缓存**，交给浏览器 HTTP 缓存，避免首次安装就吃掉几十 MB。
+- `vite.config.ts` 的 `base: "./"` 让 `sw.js` 用相对作用域，部署在子路径也能装。
+
 
 ## 部署到 GitHub Pages
 
@@ -132,11 +130,46 @@ CORS 不方便时，仓库里带了两个可部署的 Cloudflare Worker，步骤
 
 额度走部署者自己的 Cloudflare 账号，项目不内置任何公开 Key。
 
-## 打包成手机 App
+## 目录
 
-项目用 [Capacitor 8](https://capacitorjs.com/) 打包，`android/` 与 `ios/` 是完整原生工程。`appId` 为 `com.himwang.suikouji`，`appName` 为「随口记」。
+```
+tokens.css          设计变量（颜色、字号、圆角、投影、间距）
+index.html          应用外壳（含 manifest 与 apple-touch-icon）
+eslint.config.js    flat config（src 全量 lint）
+tests/              node --test 单测（money / format / receiptText）
+public/
+  manifest.webmanifest  PWA 清单
+  sw.js                 Service Worker（仅生产环境注册）
+  icon-*.png            主屏幕图标（192 / 512 / maskable 512）
+serverless/         可选的 Cloudflare Worker 代理（视觉 / 转写）
+src/
+  styles.css        基础排版与旧版布局（已裁掉死代码）
+  candy.css         糖纸贴贴组件层
+  App.tsx           路由与外框
+  views/            17 个页面
+  components/       导航、页签、通用 UI、图标、Logo
+  lib/              storage / db / bills / categories / journals / stickers /
+                    ai / money / receiptText / ocr / vision / asr / imagegen /
+                    cutout / insights / stickerArt / speech / imageFile /
+                    flow / version / mock / router / format
+.html               首页设计参照（仅本地）
+drafts/-b.html      另一版方向草稿（仅本地）
+```
 
-每次改完前端先构建并同步：
+## 打包成手机 App（Android / iOS）
+
+项目已用 [Capacitor 8](https://capacitorjs.com/) 打包成原生 App：`android/` 和 `ios/` 两个目录就是原生工程，网页内容放在各自的 `assets/public` / `App/public` 里。`capacitor.config.ts` 里 `appId` 是 `com.himwang.suikouji`，`appName` 是「随口记」。
+
+**抠图模型已内置在安装包里，不需要联网下载**（0.3.0 起）：
+- **Android**：原生 Java 插件 `CutoutPlugin` + ONNX Runtime，`assets/models/u2netp.onnx`（4.6MB，Apache-2.0），arm64-v8a。APK 约 32MB。
+- **iOS**：原生 Swift 插件 `CutoutPlugin` + Core ML，MIT 协议的 BiRefNet Lite fp16（约 78MB），由 CI 在构建时下载并编译成 `.mlmodelc` 打进包里。IPA 约 86MB，**要求 iOS 17+**。
+- App 里走原生引擎；网页版行为不变，仍走浏览器内 WASM/transformers.js。
+
+现成安装包在 [Releases](https://github.com/Him-Wang/vibe-account/releases) 下载（v0.3.0）。想自己编译才需要对应工具链：Android 需要 Windows/macOS/Linux + Java 21 + Android SDK；iOS 必须在 **macOS + Xcode** 上编译（Windows 上无法产出 IPA）。也可直接触发 Actions 的 **Build Mobile Apps** 工作流，云端会自动构建并产出 APK / 未签名 IPA。下面按平台说明。
+
+### 通用：先把网页同步进原生工程
+
+每次改完前端都要先构建，再把 `dist/` 拷进原生工程：
 
 ```bash
 npm install
@@ -210,4 +243,5 @@ gradlew.bat assembleDebug      # Windows
 - **小票**：PP-OCRv6_tiny 本地识别，本机解析商家、日期、明细与合计；只有配置视觉模型后才会把图片发出去核对。
 - **拍物**：默认只做本地抠图；配置图片生成后才会把商品图发出去换画风。
 - **语音**：不配置也能用本地 Whisper；配置后优先走云端转写。
+- **存储**：浏览器配额满时写入会失败并弹提示（不再假装存好了），图片多时建议先导出备份再清理贴册。
 - **模型许可**：PP-OCR 模型为 Apache-2.0；BiRefNet-lite 为 MIT；u2netp 为 Apache-2.0。

@@ -52,9 +52,6 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-    if (route.path !== "/" && !match("/bills/:id", route.path)) {
-      // no-op: keeps hash routing consistent when a deep link is opened directly
-    }
   }, [route.path]);
 
   useEffect(() => {

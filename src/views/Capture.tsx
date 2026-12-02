@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { BUILTIN_PRODUCTS } from "../lib/mock";
 import { resetFlow, setFlow } from "../lib/flow";
 import { navigate, useRoute } from "../lib/router";
+import { readImageFile } from "../lib/imageFile";
 import { formatFen } from "../lib/format";
 import { hasVision } from "../lib/vision";
 import { toast } from "../lib/ui";
@@ -20,17 +21,12 @@ export default function Capture() {
     if (!files || files.length === 0) return;
     const chosen = Array.from(files).slice(0, 1);
     // Read as data URLs: the local OCR and the optional vision model both need
-    // bytes they can read, while blob: URLs only live in this tab.
+    // bytes they can read, while blob: URLs only live in this tab. Photos are
+    // downscaled to 1400px (the same ceiling vision.ts uses) so the flow state
+    // fits in sessionStorage and OCR still has enough pixels for the small
+    // print on a receipt.
     Promise.all(
-      chosen.map(
-        (file) =>
-          new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result || ""));
-            reader.onerror = () => reject(new Error("这张图片没读出来，换一张试试"));
-            reader.readAsDataURL(file);
-          })
-      )
+      chosen.map((file) => readImageFile(file, { maxSize: 1400, quality: 0.85 }))
     )
       .then((urls) => {
         setPicked(urls);
