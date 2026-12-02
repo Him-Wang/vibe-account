@@ -3,11 +3,13 @@ import { currentMonth, formatDate, formatFen, monthLabel } from "../lib/format";
 import { analyzeWithAI, buildInsight, localFindings, type AiInsight } from "../lib/insights";
 import { navigate } from "../lib/router";
 import { hasApiKey, useSettings } from "../lib/settings";
+import { useAiTier } from "../lib/aiTier";
 import { Empty, NavBar } from "../components/ui";
 import { SparkIcon, TagIcon } from "../components/icons";
 
 export default function Insights() {
   const settings = useSettings();
+  const tier = useAiTier();
   const month = currentMonth();
   const stats = useMemo(() => buildInsight(month), [month]);
   const local = useMemo(() => localFindings(stats), [stats]);
@@ -39,7 +41,17 @@ export default function Insights() {
 
   return (
     <div className="page">
-      <NavBar title="看账" sub="AI 帮你找省钱的缝隙" />
+      <NavBar
+        title="看账"
+        sub="AI 帮你找省钱的缝隙"
+        right={
+          tier.level > 0 ? (
+            <span className={`nav-tier tier-${tier.level}`}>
+              Lv.{tier.level} · {tier.name}
+            </span>
+          ) : undefined
+        }
+      />
 
       {stats.count === 0 ? (
         <Empty

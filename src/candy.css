@@ -3408,6 +3408,408 @@ a {
   grid-column: span 3;
 }
 
+/* ===== AI 通行证 / 等级 ===== */
+.tier-1 {
+  --tier-solid: var(--c-butter);
+  --tier-tone: var(--c-butter);
+}
+
+.tier-2 {
+  --tier-solid: var(--c-mint);
+  --tier-tone: var(--c-mint);
+}
+
+.tier-3 {
+  --tier-solid: var(--c-lilac);
+  --tier-tone: var(--c-lilac);
+}
+
+.tier-4 {
+  --tier-solid: #e9ddfb;
+  --tier-tone: linear-gradient(135deg, #ffe3a6 0%, #c6e7d4 34%, #dcc9f4 66%, #c9dcf7 100%);
+}
+
+/* 首屏：等级小徽章 */
+.hero-tier {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border: var(--border-thin);
+  border-radius: var(--r-pill);
+  background: var(--tier-tone, var(--surface));
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-black);
+  line-height: 1.3;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.hero-card.has-ai {
+  box-shadow: var(--shadow-hard-lg), 0 0 0 3px var(--c-paper), 0 0 0 6px var(--tier-solid);
+}
+
+/* 首页 AI 通行证条 */
+.ai-strip.is-on {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  min-height: 76px;
+  background: var(--tier-tone, var(--c-lilac));
+}
+
+.ai-strip-badge {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  border: var(--border);
+  border-radius: 12px;
+  background: var(--c-paper);
+  box-shadow: var(--shadow-hard-sm);
+  line-height: 1;
+}
+
+.ai-strip-badge b {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.ai-strip-badge small {
+  color: var(--c-ink-55);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.ai-strip-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1.5px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  background: var(--c-paper);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+  vertical-align: 2px;
+}
+
+.ai-dots {
+  display: flex;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.ai-dots i {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--c-ink);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.ai-dots i.on {
+  background: var(--c-ink);
+}
+
+/* 底部导航：常驻等级 */
+.tabbar .tab {
+  position: relative;
+}
+
+.tabbar .tab .tab-badge {
+  position: absolute;
+  top: 2px;
+  right: 7px;
+  padding: 1px 5px;
+  border: 1.5px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  background: var(--tier-tone, var(--c-butter));
+  color: var(--c-ink);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+/* 本机：资料卡等级与通行证 */
+.profile-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tier-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: var(--border-thin);
+  border-radius: var(--r-pill);
+  background: var(--tier-tone, var(--c-paper));
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ai-passport {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--r-lg);
+  background: var(--tier-tone, var(--c-paper));
+  box-shadow: var(--shadow-hard);
+}
+
+.passport-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.passport-level {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--c-paper);
+  box-shadow: var(--shadow-hard-sm);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.passport-title {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.passport-title strong {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+  letter-spacing: -0.02em;
+}
+
+.passport-title small {
+  color: var(--c-ink-70);
+  font-size: var(--fs-2xs);
+  line-height: 1.45;
+}
+
+.passport-caps {
+  display: grid;
+  gap: 6px;
+}
+
+.passport-caps .cap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1.5px solid var(--c-ink-18);
+  border-radius: 9px;
+  background: rgba(255, 253, 247, 0.55);
+  color: var(--c-ink-70);
+  font-size: var(--fs-2xs);
+}
+
+.passport-caps .cap i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-ink-18);
+}
+
+.passport-caps .cap b {
+  margin-left: auto;
+  color: var(--c-ink-55);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.passport-caps .cap.on {
+  border-color: var(--c-ink);
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+.passport-caps .cap.on i {
+  background: var(--c-ink);
+}
+
+.passport-caps .cap.on b {
+  color: var(--c-ink);
+}
+
+.passport-bar {
+  height: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  background: var(--c-paper);
+}
+
+.passport-bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--c-ink);
+  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 偏好里的等级卡 */
+.ai-status-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--tier-tone, var(--c-paper));
+}
+
+.ai-tier-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-tier-stamp {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--c-paper);
+  box-shadow: var(--shadow-hard-sm);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.ai-tier-title {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.ai-tier-title strong {
+  font-size: var(--fs-base);
+  font-weight: 900;
+}
+
+.ai-tier-title small {
+  color: var(--c-ink-70);
+  font-size: var(--fs-2xs);
+  line-height: 1.4;
+}
+
+.ai-tier-count {
+  align-self: flex-start;
+  color: var(--c-ink-70);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+}
+
+.ai-tier-next {
+  color: var(--c-ink-70);
+  font-size: var(--fs-2xs);
+  line-height: 1.55;
+}
+
+.nav-tier {
+  display: inline-flex;
+  padding: 3px 8px;
+  border: var(--border-thin);
+  border-radius: var(--r-pill);
+  background: var(--tier-tone, var(--c-paper));
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 满配流光 + 升级反馈 */
+.ai-strip.tier-4,
+.ai-passport.tier-4,
+.ai-status-card.tier-4 {
+  background-size: 200% 200%;
+  animation: ai-holo 8s ease-in-out infinite;
+}
+
+.ai-status-card.is-levelup {
+  animation: tier-pop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ai-status-card.is-levelup::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.72) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: tier-sheen 0.9s ease-out;
+  pointer-events: none;
+}
+
+@keyframes ai-holo {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes tier-pop {
+  0% {
+    transform: scale(0.985);
+  }
+  55% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes tier-sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-strip.tier-4,
+  .ai-passport.tier-4,
+  .ai-status-card.tier-4,
+  .ai-status-card.is-levelup,
+  .ai-status-card.is-levelup::after {
+    animation: none;
+  }
+
+  .passport-bar i {
+    transition: none;
+  }
+}
+
 @media (min-width: 768px) {
   .ai-strip {
     max-width: 520px;

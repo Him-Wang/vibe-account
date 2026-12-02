@@ -16,6 +16,7 @@ import { toast } from "../lib/ui";
 import { navigate } from "../lib/router";
 import { Sheet } from "../components/ui";
 import { AiStrip } from "../components/AiStrip";
+import { useAiTier } from "../lib/aiTier";
 import { LogoMark } from "../components/Logo";
 import { CartIcon, MicIcon, PencilIcon, ReceiptIcon, SendIcon } from "../components/icons";
 import type { Category } from "../types";
@@ -26,6 +27,7 @@ interface EditRow extends ParsedBill {
 }
 
 export default function Home() {
+  const tier = useAiTier();
   const month = useMemo(() => currentMonth(), []);
   const [summary, setSummary] = useState(() => billService.monthSummary(month));
   const [todayTotal, setTodayTotal] = useState(() => billService.dayTotal(today()));
@@ -240,9 +242,18 @@ export default function Home() {
         <span className="date-chip">{dateChip}</span>
       </header>
 
-      <section className={listening ? "hero-card is-listening" : "hero-card"}>
+      <section
+        className={`hero-card${listening ? " is-listening" : ""}${
+          tier.level > 0 ? ` has-ai tier-${tier.level}` : ""
+        }`}
+      >
         <span className="spark s1" aria-hidden="true">✦</span>
         <span className="hello-chip">{greet()}</span>
+        {tier.level > 0 && (
+          <span className={`hero-tier tier-${tier.level}`}>
+            Lv.{tier.level} · {tier.name}
+          </span>
+        )}
         <h1>
           说一句，
           <br />

@@ -1,15 +1,17 @@
 import { useState } from "react";
-import { getSettings, hasApiKey, hasImageGen, saveSettings, useSettings } from "../lib/settings";
+import { saveSettings, useSettings } from "../lib/settings";
+import { getAiTier } from "../lib/aiTier";
 import { toast } from "../lib/ui";
 import { Field, NavBar } from "../components/ui";
-import { VISION_PRESETS, hasVision } from "../lib/vision";
-import { ASR_PRESETS, hasAsr } from "../lib/asr";
+import { VISION_PRESETS } from "../lib/vision";
+import { ASR_PRESETS } from "../lib/asr";
 import { IMAGE_PRESETS } from "../lib/imagegen";
 import { navigate } from "../lib/router";
-import { SparkIcon } from "../components/icons";
 
 export default function Settings() {
   const settings = useSettings();
+  const tier = getAiTier();
+  const [levelUp, setLevelUp] = useState(false);
   const [baseUrl, setBaseUrl] = useState(settings.baseUrl);
   const [model, setModel] = useState(settings.model);
   const [apiKey, setApiKey] = useState(settings.apiKey);
@@ -26,6 +28,18 @@ export default function Settings() {
   const [imageBaseUrl, setImageBaseUrl] = useState(settings.imageBaseUrl);
   const [imageModel, setImageModel] = useState(settings.imageModel);
   const [imageApiKey, setImageApiKey] = useState(settings.imageApiKey);
+
+  /** 保存后如果档位提升，就给一个明确的「升级」反馈。 */
+  const announceSave = (before: number, message: string) => {
+    const after = getAiTier();
+    if (after.level > before) {
+      setLevelUp(true);
+      window.setTimeout(() => setLevelUp(false), 1600);
+      toast(`升级到 Lv.${after.level} · ${after.name}！`);
+      return;
+    }
+    toast(message);
+  };
 
   const pickVisionPreset = (id: string) => {
     setVisionPreset(id);
@@ -46,6 +60,7 @@ export default function Settings() {
   };
 
   const saveVision = () => {
+    const before = getAiTier().level;
     const active =
       visionPreset !== "off" &&
       Boolean(visionBaseUrl.trim() && visionModel.trim() && visionApiKey.trim());
@@ -55,10 +70,11 @@ export default function Settings() {
       visionModel: visionModel.trim(),
       visionApiKey: visionApiKey.trim(),
     });
-    toast(active ? "视觉模型已接上" : "视觉模型已关闭，只用本地 OCR");
+    announceSave(before, active ? "视觉模型已接上" : "视觉模型已关闭，只用本地 OCR");
   };
 
   const saveAsr = () => {
+    const before = getAiTier().level;
     const active =
       asrPreset !== "off" &&
       Boolean(asrBaseUrl.trim() && asrModel.trim() && asrApiKey.trim());
@@ -68,7 +84,7 @@ export default function Settings() {
       asrModel: asrModel.trim(),
       asrApiKey: asrApiKey.trim(),
     });
-    toast(active ? "录音转写已接上" : "已切回本机语音");
+    announceSave(before, active ? "录音转写已接上" : "已切回本机语音");
   };
 
   const pickImagePreset = (id: string) => {
@@ -81,6 +97,7 @@ export default function Settings() {
   };
 
   const saveImage = () => {
+    const before = getAiTier().level;
     const active =
       imagePreset !== "off" &&
       Boolean(imageBaseUrl.trim() && imageModel.trim() && imageApiKey.trim());
@@ -90,12 +107,13 @@ export default function Settings() {
       imageModel: imageModel.trim(),
       imageApiKey: imageApiKey.trim(),
     });
-    toast(active ? "画风生成已接上" : "画风生成已关闭，拍物先存抠图");
+    announceSave(before, active ? "画风生成已接上" : "画风生成已关闭，拍物先存抠图");
   };
 
   const saveModel = () => {
+    const before = getAiTier().level;
     saveSettings({ baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim() });
-    toast("存好了");
+    announceSave(before, "存好了");
   };
 
   return (
@@ -103,42 +121,36 @@ export default function Settings() {
       <NavBar title="偏好" sub="解析、视觉、语音与画风" />
 
       <p className="settings-note">
-        下面四项都可以不填。不填也能扫票、说话、抠图、记账；只有想接外部 AI 时才需要填。
+        下面四项都可以不填。每接上一项，AI 通行证升一级，最高 Lv.4 满配版；不填也能扫票、说话、抠图、记账。
       </p>
 
-      <section className="ai-status-card">
-        <div className="ai-status-head">
-          <span className="ai-card-icon">
-            <SparkIcon size={17} />
-          </span>
-          <strong>AI 状态</strong>
-          <small>
-            {[hasApiKey(), hasVision(), hasAsr(), hasImageGen()].filter(Boolean).length}/4 已接
-          </small>
+      <section className={`ai-status-card tier-${tier.level}${levelUp ? " is-levelup" : ""}`}>
+        <div className="ai-tier-head">
+          <span className="ai-tier-stamp">Lv.{tier.level}</span>
+          <div className="ai-tier-title">
+            <strong>{tier.name}</strong>
+            <small>{tier.tagline}</small>
+          </div>
+          <small className="ai-tier-count">{tier.activeCount}/4</small>
         </div>
         <div className="ai-status-rows">
-          <span className={hasApiKey() ? "on" : ""}>
-            <i />
-            文字解析
-            <b>{hasApiKey() ? "已接" : "本机规则"}</b>
-          </span>
-          <span className={hasVision() ? "on" : ""}>
-            <i />
-            小票核对
-            <b>{hasVision() ? "已接" : "本地 OCR"}</b>
-          </span>
-          <span className={hasAsr() ? "on" : ""}>
-            <i />
-            语音转写
-            <b>{hasAsr() ? "已接" : "本机语音"}</b>
-          </span>
-          <span className={hasImageGen() ? "on" : ""}>
-            <i />
-            画风生成
-            <b>{hasImageGen() ? "已接" : "本地抠图"}</b>
-          </span>
+          {tier.capabilities.map((cap) => (
+            <span key={cap.key} className={cap.on ? "on" : ""}>
+              <i />
+              {cap.label}
+              <b>{cap.on ? "已接" : "未接"}</b>
+            </span>
+          ))}
         </div>
-        {hasApiKey() && (
+        <div className="passport-bar" aria-hidden="true">
+          <i style={{ width: `${(tier.level / 4) * 100}%` }} />
+        </div>
+        <p className="ai-tier-next">
+          {tier.level >= 4
+            ? "四项能力全部接上，已经是满配版。"
+            : `再接上「${tier.nextLabel}」，就能升到 Lv.${tier.level + 1} ${tier.nextTier?.name}。`}
+        </p>
+        {tier.level > 0 && (
           <button className="btn small" onClick={() => navigate("/insights")}>
             去看这个月的账
           </button>

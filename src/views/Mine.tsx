@@ -2,11 +2,14 @@ import { billService } from "../lib/bills";
 import { journalService } from "../lib/journals";
 import { stickerService } from "../lib/stickers";
 import { formatFen } from "../lib/format";
+import { useAiTier } from "../lib/aiTier";
+import { navigate } from "../lib/router";
 import { GoRow, NavBar } from "../components/ui";
 import { LogoMark } from "../components/Logo";
 import { SparkIcon, GearIcon, ShieldIcon, StickerIcon, TagIcon } from "../components/icons";
 
 export default function Mine() {
+  const tier = useAiTier();
   const total = billService.grandTotal();
   const count = billService.all().length;
   const books = journalService.listBooks().length;
@@ -22,11 +25,45 @@ export default function Mine() {
           <LogoMark size={52} />
         </div>
         <div>
-          <h2>随口记</h2>
+          <div className="profile-name">
+            <h2>随口记</h2>
+            <span className={`tier-chip tier-${tier.level}`}>Lv.{tier.level} · {tier.name}</span>
+          </div>
           <p className="muted small">
-            {voiceCount > 0 ? `已经用声音记了 ${voiceCount} 笔` : "说一句话，账就记好了"}
+            {tier.level > 0
+              ? `${tier.activeCount}/4 项 AI 能力在线`
+              : voiceCount > 0
+                ? `已经用声音记了 ${voiceCount} 笔`
+                : "说一句话，账就记好了"}
           </p>
         </div>
+      </section>
+
+      <section className={`ai-passport tier-${tier.level}`}>
+        <div className="passport-head">
+          <span className="passport-level">Lv.{tier.level}</span>
+          <div className="passport-title">
+            <strong>{tier.name}</strong>
+            <small>{tier.tagline}</small>
+          </div>
+        </div>
+        <div className="passport-caps">
+          {tier.capabilities.map((cap) => (
+            <span key={cap.key} className={cap.on ? "cap on" : "cap"}>
+              <i aria-hidden="true" />
+              <span>{cap.label}</span>
+              <b>{cap.on ? "在线" : "未接"}</b>
+            </span>
+          ))}
+        </div>
+        <div className="passport-bar" aria-hidden="true">
+          <i style={{ width: `${(tier.level / 4) * 100}%` }} />
+        </div>
+        <button className="btn primary block" onClick={() => navigate("/mine/settings")}>
+          {tier.level >= 4
+            ? "四项全开，查看 AI 设置"
+            : `把「${tier.nextLabel}」接上，升到 Lv.${tier.level + 1} ${tier.nextTier?.name}`}
+        </button>
       </section>
 
       <section className="stat-strip">
