@@ -343,7 +343,7 @@ export default function Settings() {
       <section className="card form">
         <h3 className="card-title">本地 OCR</h3>
         <p className="muted small">
-          扫票默认用本机的 PP-OCRv4（PaddleOCR），模型和运行时随站点一起加载，图片不出这台设备。
+          扫票默认用本机的 PP-OCRv6（官方 PaddleOCR.js），模型和运行时随站点一起加载，图片不出这台设备。
           上面的「小票视觉核对」只是可选的二次校对。
         </p>
       </section>

@@ -7,6 +7,19 @@ import react from "@vitejs/plugin-react";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
+// PaddleOCR.js 自带一个 11MB 的 worker 脚本，即使用不到 worker 模式也会被
+// 当成静态资源复制进 dist，白占网页和 APK 的体积。我们用的是主线程模式，
+// 构建后把它删掉（运行时不会请求这个文件）。
+const dropUnusedPaddleWorker: Plugin = {
+  name: "drop-unused-paddle-worker",
+  apply: "build",
+  generateBundle(_options, bundle) {
+    for (const key of Object.keys(bundle)) {
+      if (/worker-entry-.*\.js(\.map)?$/.test(key)) delete bundle[key];
+    }
+  },
+};
+
 // Vite/sirv refuses dotfiles, but the selected reference screen lives at /.html.
 const serveReference: Plugin = {
   name: "serve-reference-screen",
@@ -27,7 +40,7 @@ const serveReference: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), serveReference],
+  plugins: [react(), serveReference, dropUnusedPaddleWorker],
   base: "./",
   resolve: {
     alias: [
